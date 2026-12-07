@@ -203,6 +203,18 @@ def book_banner(heading="이 풀이의 원리가 궁금하다면"):
             f'<div class="bookrow">{covers}</div>'
             f'<a class="bookcta" href="/books" onclick="return openBooks(event)">책 보러 가기 →</a></div>')
 
+BOOKING_URL = os.environ.get("BOOKING_URL", "https://port-0-booking-ms6u5ojjac33edd8.sel3.cloudtype.app").rstrip("/")
+
+def ganmyeong_card():   # 유료 간명지 안내 (끄려면 환경변수 BOOKING_URL을 빈 값으로)
+    if not BOOKING_URL:
+        return ""
+    return ('<div class="gmj"><div class="gmh">나의 하늘을 더 깊이 읽고 싶다면</div>'
+            '<p class="gmp">이 풀이는 타고난 경향만 가볍게 짚었어요. 고전 점성술로 하늘 전체를 읽고, '
+            '지금 머무는 시절과 앞으로 10년의 마디까지 담은 <b>한 권의 간명지</b>를 받아 보실 수 있어요.</p>'
+            '<div class="gmmeta">PDF 10쪽 안팎 · 9,900원 · 입금 후 3일 이내 발송</div>'
+            f'<a class="gmcta" href="{BOOKING_URL}/?ref=report" target="_blank" rel="noopener">간명지 신청하기 →</a>'
+            f'<a class="gmsample" href="{BOOKING_URL}/static/sample.pdf" target="_blank" rel="noopener">샘플 간명지 미리 보기</a></div>')
+
 def _books_cards():
     cards = ""
     for b in BOOKS:
@@ -320,6 +332,12 @@ button.go:active{transform:translateY(1px)}
 .modal .minner{max-width:640px;margin:0 auto;padding:0 18px 44px}
 .modalbar{position:sticky;top:0;background:rgba(250,253,251,.94);padding:14px 2px;margin-bottom:2px}
 .modalbar a{display:inline-block;background:var(--ink);color:#f4f8f5;font-weight:700;font-size:13.5px;text-decoration:none;padding:9px 16px;border-radius:20px}
+.gmj{margin-top:16px;padding:18px 18px 16px;border-radius:14px;background:var(--gold-soft);border:1px solid #e6d7b0}
+.gmh{font-weight:800;color:var(--ink);font-size:16px;margin-bottom:6px}
+.gmp{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px}
+.gmmeta{font-size:12.5px;color:var(--gold);font-weight:700;margin-bottom:10px}
+.gmcta{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:11px;background:#fff;border:1.5px solid var(--gold);color:#6e5518;font-weight:800;font-size:15px}
+.gmsample{display:block;text-align:center;margin-top:9px;font-size:13px;color:var(--ink-soft);text-decoration:underline}
 .sharebtn{display:block;width:100%;margin-top:14px;padding:13px;border-radius:11px;background:#fff;border:1.5px solid var(--ink);color:var(--ink);font-weight:800;font-size:15px;cursor:pointer}
 .sharebtn:active{transform:translateY(1px)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#eaf2ee;padding:11px 18px;border-radius:22px;font-size:13.5px;font-weight:700;z-index:40;display:none}
@@ -468,6 +486,7 @@ def report_fragment(name, text, palja, warns, conv=None):
     return (w + f'<div class="report card">{body_html}</div>'
             + '<p class="discover">여기까지가 맛보기예요. 나머지 이야기는 아래에 담아두었어요.</p>'
             + book_banner()
+            + ganmyeong_card()
             + '<button class="sharebtn" onclick="shareSite()">🔗 친구에게 소개하기</button>'
             + '<div class="backlink"><a href="/">🔄 다른 생일로 다시 보기</a></div>')
 
