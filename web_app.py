@@ -402,6 +402,12 @@ function shareSite(){
 }
 function submitForm(e){
   e.preventDefault();
+  // 달력에 없는 날짜(11월 31일 등)는 제출 전에 막기. 음력은 30일까지 허용(윤달·큰달 판정은 서버)
+  var dEl=f.elements['d'], y=+f.elements['y'].value, mo=+f.elements['mo'].value, dd=+dEl.value;
+  var lunar=(f.elements['cal']&&f.elements['cal'].value==='음력');
+  var maxD=lunar?30:new Date(y,mo,0).getDate();
+  dEl.setCustomValidity(dd>maxD?(mo+'월은 '+maxD+'일까지 있어요.'):'');
+  if(!dEl.reportValidity()) return false;
   var out=document.getElementById('out');
   document.getElementById('top').style.display='none';   // 입력 폼 감추기(로딩 붕뜸 방지)
   out.innerHTML='<div class="card loadcard"><div class="spin"></div><div class="loadmsg">당신의 사주와 별자리를 살펴보는 중…</div></div>'
@@ -413,6 +419,9 @@ function submitForm(e){
     .catch(function(_){out.innerHTML='<div class="card">잠시 문제가 생겼어요. 다시 시도해 주세요.</div><div class="backlink"><a href="/" onclick="return backToForm()">← 다시 입력하기</a></div>';});
   return false;
 }
+['y','mo','d'].forEach(function(n){   // 날짜를 고치면 위 경고를 지워 다시 제출되게
+  var el=f.elements[n]; if(el) el.addEventListener('input',function(){f.elements['d'].setCustomValidity('');});
+});
 function backToForm(){   // 입력값을 지우지 않고 폼으로 돌아가기
   var top=document.getElementById('top'), out=document.getElementById('out');
   if(!top||!out) return true;
