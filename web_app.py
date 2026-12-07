@@ -359,14 +359,14 @@ FORM = """
 <label class="chk hide" id="leapbox"><input type="checkbox" name="leap"> 그 달이 윤달이었어요 <span class="muted">(해당될 때만)</span></label>
 <label>생년월일</label>
 <div class="row">
-  <div><input name="y" type="number" inputmode="numeric" autocomplete="off" placeholder="1980년" required></div>
-  <div><input name="mo" type="number" inputmode="numeric" autocomplete="off" placeholder="5월" required></div>
-  <div><input name="d" type="number" inputmode="numeric" autocomplete="off" placeholder="15일" required></div>
+  <div><input name="y" type="number" inputmode="numeric" autocomplete="off" placeholder="1980년" min="1900" max="2100" required></div>
+  <div><input name="mo" type="number" inputmode="numeric" autocomplete="off" placeholder="5월" min="1" max="12" required></div>
+  <div><input name="d" type="number" inputmode="numeric" autocomplete="off" placeholder="15일" min="1" max="31" required></div>
 </div>
 <label>태어난 시각</label>
 <div class="row">
-  <div><input name="hh" id="hh" type="number" inputmode="numeric" autocomplete="off" placeholder="시 (0~23)"></div>
-  <div><input name="mm" id="mm" type="number" inputmode="numeric" autocomplete="off" placeholder="분"></div>
+  <div><input name="hh" id="hh" type="number" inputmode="numeric" autocomplete="off" placeholder="시 (0~23)" min="0" max="23"></div>
+  <div><input name="mm" id="mm" type="number" inputmode="numeric" autocomplete="off" placeholder="분" min="0" max="59"></div>
 </div>
 <label class="chk"><input type="checkbox" name="tu" id="tu" onchange="togTime()"> 태어난 시각을 몰라요 <span class="muted">(정오 기준)</span></label>
 <label>출생지</label>
@@ -410,7 +410,13 @@ function submitForm(e){
   fetch('/generate',{method:'POST',body:new URLSearchParams(new FormData(f))})
     .then(function(r){return r.text();})
     .then(function(t){out.innerHTML=t;window.scrollTo({top:0,behavior:'smooth'});})
-    .catch(function(_){out.innerHTML='<div class="card">잠시 문제가 생겼어요. 다시 시도해 주세요.</div>';});
+    .catch(function(_){out.innerHTML='<div class="card">잠시 문제가 생겼어요. 다시 시도해 주세요.</div><div class="backlink"><a href="/" onclick="return backToForm()">← 다시 입력하기</a></div>';});
+  return false;
+}
+function backToForm(){   // 입력값을 지우지 않고 폼으로 돌아가기
+  var top=document.getElementById('top'), out=document.getElementById('out');
+  if(!top||!out) return true;
+  out.innerHTML=''; top.style.display=''; window.scrollTo({top:0,behavior:'smooth'});
   return false;
 }
 </script>
@@ -527,7 +533,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(form_page()); return
         decision, msg = gate(self._ip())
         if decision == "block":
-            self._send(f'<div class="card">{msg}</div>'); return
+            self._send(f'<div class="card">{msg}</div><div class="backlink"><a href="/" onclick="return backToForm()">← 처음으로</a></div>'); return
         force_template = (decision == "template")
         n = int(self.headers.get("Content-Length", 0))
         q = urllib.parse.parse_qs(self.rfile.read(n).decode("utf-8"))
@@ -541,7 +547,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             text, palja, warns, conv = make_report(fields, force_template=force_template)
             self._send(report_fragment(fields["name"], text, palja, warns, conv))
         except Exception as e:
-            self._send(f'<div class="card">입력값을 확인해 주세요. ({html.escape(str(e))})</div>', 400)
+            print(f"[입력 오류] {e}", flush=True)
+            self._send('<div class="card"><p><strong>입력하신 생년월일이나 시각을 다시 확인해 주세요.</strong></p>'
+                       '<p>월은 1~12, 시는 0~23, 분은 0~59 사이로 넣어 주세요. '
+                       '2월 30일처럼 달력에 없는 날짜도 입력할 수 없어요.</p></div>'
+                       '<div class="backlink"><a href="/" onclick="return backToForm()">← 다시 입력하기</a></div>', 400)
 
 if __name__ == "__main__":
     # ThreadingHTTPServer: AI 붓 응답이 몇 초 걸려도 다른 손님이 안 막힘(동시 접속)
