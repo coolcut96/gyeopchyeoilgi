@@ -500,8 +500,8 @@ def report_fragment(name, text, palja, warns, conv=None):
     w = "".join(f'<div class="warn">⚠️ {html.escape(x)}</div>' for x in warns)
     return (w + f'<div class="report card">{body_html}</div>'
             + '<p class="discover">여기까지가 맛보기예요. 나머지 이야기는 아래에 담아두었어요.</p>'
-            + book_banner()
             + ganmyeong_card()
+            + book_banner()
             + '<button class="sharebtn" onclick="shareSite()">🔗 친구에게 소개하기</button>'
             + '<div class="backlink"><a href="/">🔄 다른 생일로 다시 보기</a></div>')
 
