@@ -211,7 +211,7 @@ def ganmyeong_card():   # 유료 간명지 안내 (끄려면 환경변수 BOOKIN
     return ('<div class="gmj"><div class="gmh">나의 하늘을 더 깊이 읽고 싶다면</div>'
             '<p class="gmp">이 풀이는 타고난 경향만 가볍게 짚었어요. 고전 점성술로 하늘 전체를 읽고, '
             '지금 머무는 시절과 앞으로 10년의 마디까지 담은 <b>한 권의 간명지</b>를 받아 보실 수 있어요.</p>'
-            '<div class="gmmeta">PDF 10쪽 안팎 · 9,900원 · 입금 후 3일 이내 발송</div>'
+            '<div class="gmmeta">PDF 8~9쪽 · 9,900원 · 입금 후 3일 이내 발송</div>'
             f'<a class="gmcta" href="{BOOKING_URL}/?ref=report" target="_blank" rel="noopener">간명지 신청하기 →</a>'
             f'<a class="gmsample" href="{BOOKING_URL}/static/sample.pdf" target="_blank" rel="noopener">샘플 간명지 미리 보기</a></div>')
 
